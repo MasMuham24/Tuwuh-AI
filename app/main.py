@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.auth import router as auth_router
 from app.core.config import settings
+from app.api.v1.plants import router as plants_router
+from app.api.v1.diseases import router as diseases_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -28,6 +30,15 @@ app.include_router(
     prefix=settings.API_V1_PREFIX,
 )
 
+app.include_router(
+    plants_router,
+    prefix=settings.API_V1_PREFIX,
+)
+
+app.include_router(
+    diseases_router,
+    prefix=settings.API_V1_PREFIX,
+)
 
 @app.get("/")
 def root():
