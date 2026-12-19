@@ -37,8 +37,14 @@ class Diagnosis(Base):
         index=True,
     )
     plant_name: Mapped[str] = mapped_column(String(150), nullable=False)
-    disease_name: Mapped[str] = mapped_column(String(150), nullable=False)
-    confidence: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    disease_name: Mapped[str | None] = mapped_column(
+        String(150),
+        nullable=True,
+    ) 
+    confidence: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2),
+        nullable=True,
+    )
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

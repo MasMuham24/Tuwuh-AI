@@ -122,7 +122,10 @@ def test_list_diseases_default_sorting_and_pagination(db_session):
     assert page1.total == 4
     assert page1.total_pages == 2
     assert [item.name for item in page1.items] == ["Blas Padi", "Busuk Akar Umum"]
-    assert [item.name for item in page2.items] == ["Hawar Daun Bakteri", "Karat Daun Jagung"]
+    assert [item.name for item in page2.items] == [
+        "Hawar Daun Bakteri",
+        "Karat Daun Jagung",
+    ]
 
 
 def test_list_diseases_filter_by_plant_id(db_session):
@@ -182,3 +185,39 @@ def test_sorting_valid_and_invalid(db_session):
 
     with pytest.raises(ValueError):
         list_diseases(db_session, sort_order="up")
+
+
+@pytest.mark.parametrize(
+    ("page", "limit"),
+    [
+        (0, 20),
+        (-1, 20),
+        (1, 0),
+        (1, 101),
+    ],
+)
+def test_list_plants_rejects_invalid_pagination(db_session, page, limit):
+    with pytest.raises(ValueError):
+        list_plants(db_session, page=page, limit=limit)
+
+
+@pytest.mark.parametrize("invalid_id", [0, -1])
+def test_get_disease_by_id_rejects_non_positive_id(db_session, invalid_id):
+    with pytest.raises(ValueError):
+        get_disease_by_id(db_session, invalid_id)
+
+
+def test_list_plants_empty_result(db_session):
+    result = list_plants(db_session, search="tanaman_tidak_ada")
+
+    assert result.total == 0
+    assert result.items == []
+    assert result.total_pages == 0
+
+
+def test_list_diseases_empty_result(db_session):
+    result = list_diseases(db_session, search="penyakit_tidak_ada")
+
+    assert result.total == 0
+    assert result.items == []
+    assert result.total_pages == 0
