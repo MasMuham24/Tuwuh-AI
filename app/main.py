@@ -2,9 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.auth import router as auth_router
-from app.core.config import settings
-from app.api.v1.plants import router as plants_router
 from app.api.v1.diseases import router as diseases_router
+from app.api.v1.plants import router as plants_router
+from app.core.config import settings
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -12,7 +12,7 @@ app = FastAPI(
 )
 
 allowed_origins = (
-    [settings.FRONTEND_URL.strip()]
+    [settings.FRONTEND_URL.strip().rstrip("/")]
     if settings.FRONTEND_URL and settings.FRONTEND_URL.strip()
     else []
 )
@@ -39,6 +39,7 @@ app.include_router(
     diseases_router,
     prefix=settings.API_V1_PREFIX,
 )
+
 
 @app.get("/")
 def root():
